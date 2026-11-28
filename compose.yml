@@ -120,6 +120,7 @@ services:
       SPRING_APPLICATION_NAME: social-media-service
       SPRING_CLOUD_CONFIG_USERNAME: ${CONFIG_USER:-config}
       SPRING_CLOUD_CONFIG_PASSWORD: ${CONFIG_PASSWORD}
+      SOCIAL_SYNC_ENABLED: ${SOCIAL_SYNC_ENABLED:-true}
       DB_URL: jdbc:mysql://mysql:3306/social_media?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true
       DB_USER: social_media
       JWT_JWK_SET_URI: http://identity-service:8081/.well-known/jwks.json
