@@ -12,3 +12,4 @@
 /workspace/av-service/src/test/java/com/slokam/av/service/RoleAccessBoundaryTest.java
 /workspace/av-service/src/test/java/com/slokam/av/service/TicketQrServiceTest.java
 /workspace/av-service/src/test/java/com/slokam/av/util/BrandedEmailTemplateTest.java
+/workspace/av-service/src/test/java/db/migration_h2/V3__Backfill_movie_profiles.java

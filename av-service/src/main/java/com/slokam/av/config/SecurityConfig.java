@@ -51,6 +51,8 @@ public class SecurityConfig {
                                         .authenticated()
                                         .requestMatchers(HttpMethod.GET, "/api/v1/reviews/eligibility")
                                         .authenticated()
+                                        .requestMatchers(HttpMethod.POST, "/api/v1/theatres/*/shows/*/ratings")
+                                        .permitAll()
                                         .requestMatchers(HttpMethod.POST, "/api/v1/bookings/admin/ticket-scan")
                                         .hasAnyRole("ADMIN", "VERIFIER")
                                         .requestMatchers(

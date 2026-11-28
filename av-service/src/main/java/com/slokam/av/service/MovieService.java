@@ -60,6 +60,7 @@ public class MovieService {
     @Transactional public MovieResponse update(String id, MovieRequest r) {
         Movie m = media.lock(id); apply(m, r); media.applyLegacy(m, r); credits.applyLegacy(m, r); return details(id);
     }
+
     private void apply(Movie m, MovieRequest r) {
         m.title = r.title.trim();
         if (r.language != null) { if (r.language.isBlank()) throw CatalogValues.invalid("language cannot be blank"); m.language = r.language.trim(); }

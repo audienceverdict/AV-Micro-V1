@@ -12,7 +12,16 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/v1/movies")
 public class MovieController {
     private final MovieService service;
-    public MovieController(MovieService service) { this.service = service; }
+    private final com.slokam.av.service.TheatreRatingService theatreRatings;
+    public MovieController(MovieService service, com.slokam.av.service.TheatreRatingService theatreRatings) {
+        this.service = service;
+        this.theatreRatings = theatreRatings;
+    }
+    @io.swagger.v3.oas.annotations.Operation(summary = "Get show-wise theatre buzzer ratings for a movie")
+    @GetMapping("/{id}/buzzer-ratings")
+    public com.slokam.av.service.TheatreRatingService.MovieRatingSummary buzzerRatings(@PathVariable String id) {
+        return theatreRatings.movieSummary(id);
+    }
     @io.swagger.v3.oas.annotations.Operation(summary = "Search movies using optional catalog filters and zero-based pagination", description = "Search movies using optional catalog filters and zero-based pagination.")
     @GetMapping public Page<MovieResponse> list(
         @RequestParam(required = false) MovieStatus status,

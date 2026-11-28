@@ -74,6 +74,7 @@ public class Movie {
     @Column(length = 300)
     public String tagline;
 
+
     @Column(length = 80)
     public String originalLanguage;
 

@@ -87,6 +87,7 @@ These documentation URLs return OpenAPI JSON. Service Swagger UI and downstream 
 |---|---|
 | GET | `/api/v1/movies` |
 | GET | `/api/v1/movies/{id}` |
+| GET | `/api/v1/movies/{id}/buzzer-ratings` |
 | POST | `/api/v1/movies` |
 | PUT | `/api/v1/movies/{id}` |
 | DELETE | `/api/v1/movies/{id}` |
@@ -151,6 +152,15 @@ These documentation URLs return OpenAPI JSON. Service Swagger UI and downstream 
 | POST | `/api/v1/reviews` |
 | PUT | `/api/v1/reviews/{id}` |
 | POST | `/api/v1/reviews/admin/{id}/moderate` |
+
+### Theatre buzzer ratings
+
+| Method | Gateway path | Access |
+|---|---|---|
+| GET | `/api/v1/theatres/{theatreId}/shows/{showId}/ratings` | Public summary |
+| POST | `/api/v1/theatres/{theatreId}/shows/{showId}/ratings` | Public; no sign-in or attendance eligibility check |
+
+Submit `{"rating": 1, "voterId": "<client-generated-id>"}` through `{"rating": 5, "voterId": "<client-generated-id>"}`. The caller generates and reuses a random voter ID to prevent repeated votes from that client for the show. The summary returns the associated movie, theatre and show IDs, average, total count, and count for each star value.
 
 ### Show
 

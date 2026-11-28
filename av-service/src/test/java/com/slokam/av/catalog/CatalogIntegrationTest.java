@@ -34,6 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
     "spring.datasource.url=jdbc:h2:mem:catalog;MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE",
     "spring.datasource.username=sa", "spring.datasource.password=", "spring.datasource.driver-class-name=org.h2.Driver",
     "spring.jpa.hibernate.ddl-auto=update", "spring.jpa.open-in-view=false", "spring.flyway.enabled=true",
+    "spring.flyway.locations=classpath:db/migration_h2",
     "spring.jackson.deserialization.fail-on-unknown-properties=true", "app.cors-origins=http://localhost:3000"})
 @ActiveProfiles("catalog-test")
 @AutoConfigureMockMvc
@@ -42,7 +43,7 @@ class CatalogIntegrationTest {
     @EnableAutoConfiguration
     @EntityScan("com.slokam.av.entity")
     @EnableJpaRepositories("com.slokam.av.repository")
-    @Import({MovieService.class, MovieMediaService.class, MovieCreditService.class, PeopleService.class, CatalogMapper.class,
+    @Import({MovieService.class, MovieMediaService.class, MovieCreditService.class, TheatreRatingService.class, PeopleService.class, CatalogMapper.class,
             MovieController.class, MovieMediaController.class, MovieCreditController.class, PeopleController.class,
             GlobalExceptionHandler.class, SecurityConfig.class, JwtAuthenticationFilter.class})
     static class Config {}

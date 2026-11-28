@@ -54,7 +54,7 @@ class ConfiguredOtpIntegrationTest {
     }
     private String emailCode(String address) {
         var body=ArgumentCaptor.forClass(String.class);
-        verify(email,atLeastOnce()).sendHtml(eq(address),anyString(),body.capture(),anyString(),isNull());
+        verify(email,atLeastOnce()).sendHtmlNow(eq(address),anyString(),body.capture(),anyString(),isNull());
         var match=java.util.regex.Pattern.compile("(?<![0-9])[0-9]{6}(?![0-9])").matcher(body.getValue());
         assertTrue(match.find()); return match.group();
     }

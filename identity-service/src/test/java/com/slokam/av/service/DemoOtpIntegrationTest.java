@@ -62,7 +62,7 @@ class DemoOtpIntegrationTest {
         otp.requestDeletion("demo@example.test");
         otp.requestRegistrationEmail("demo@example.test","binding");
         otp.requestWhatsApp("+919000000001");
-        verify(email,times(2)).sendHtml(eq("demo@example.test"),anyString(),anyString(),anyString(),isNull());
+        verify(email,times(2)).sendHtmlNow(eq("demo@example.test"),anyString(),anyString(),anyString(),isNull());
         verify(whatsapp).sendOtp(eq("+919000000001"),matches("[0-9]{6}"));
     }
 }

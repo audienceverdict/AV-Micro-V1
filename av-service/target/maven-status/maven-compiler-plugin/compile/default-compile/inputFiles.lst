@@ -18,6 +18,7 @@
 /workspace/av-service/src/main/java/com/slokam/av/controller/ReviewController.java
 /workspace/av-service/src/main/java/com/slokam/av/controller/ShowController.java
 /workspace/av-service/src/main/java/com/slokam/av/controller/TheatreController.java
+/workspace/av-service/src/main/java/com/slokam/av/controller/TheatreRatingController.java
 /workspace/av-service/src/main/java/com/slokam/av/controller/TicketScanHistoryController.java
 /workspace/av-service/src/main/java/com/slokam/av/controller/VerifierController.java
 /workspace/av-service/src/main/java/com/slokam/av/controller/WaitingListController.java
@@ -97,6 +98,7 @@
 /workspace/av-service/src/main/java/com/slokam/av/entity/ShowStatus.java
 /workspace/av-service/src/main/java/com/slokam/av/entity/SocialPlatform.java
 /workspace/av-service/src/main/java/com/slokam/av/entity/Theatre.java
+/workspace/av-service/src/main/java/com/slokam/av/entity/TheatreRating.java
 /workspace/av-service/src/main/java/com/slokam/av/entity/TicketScanAudit.java
 /workspace/av-service/src/main/java/com/slokam/av/entity/TicketType.java
 /workspace/av-service/src/main/java/com/slokam/av/entity/User.java
@@ -129,6 +131,7 @@
 /workspace/av-service/src/main/java/com/slokam/av/repository/SeatHoldRepository.java
 /workspace/av-service/src/main/java/com/slokam/av/repository/SeatRepository.java
 /workspace/av-service/src/main/java/com/slokam/av/repository/ShowRepository.java
+/workspace/av-service/src/main/java/com/slokam/av/repository/TheatreRatingRepository.java
 /workspace/av-service/src/main/java/com/slokam/av/repository/TheatreRepository.java
 /workspace/av-service/src/main/java/com/slokam/av/repository/TicketScanAuditRepository.java
 /workspace/av-service/src/main/java/com/slokam/av/repository/TicketScanHistoryRepository.java
@@ -154,6 +157,7 @@
 /workspace/av-service/src/main/java/com/slokam/av/service/ShowSeatService.java
 /workspace/av-service/src/main/java/com/slokam/av/service/ShowService.java
 /workspace/av-service/src/main/java/com/slokam/av/service/SmtpEmailProvider.java
+/workspace/av-service/src/main/java/com/slokam/av/service/TheatreRatingService.java
 /workspace/av-service/src/main/java/com/slokam/av/service/TheatreService.java
 /workspace/av-service/src/main/java/com/slokam/av/service/TicketQrService.java
 /workspace/av-service/src/main/java/com/slokam/av/service/VideoUrls.java

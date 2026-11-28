@@ -29,7 +29,7 @@ class IdentityHttpIntegrationTest {
  private Map<?,?> post(String path,Object body){var r=http.postForEntity(path,body,Map.class);assertEquals(200,r.getStatusCode().value(),r.toString());return r.getBody();}
  private String emailCode(String address){
   var capture=org.mockito.ArgumentCaptor.forClass(String.class);
-  verify(email,atLeastOnce()).sendHtml(eq(address),anyString(),capture.capture(),anyString(),isNull());
+  verify(email,atLeastOnce()).sendHtmlNow(eq(address),anyString(),capture.capture(),anyString(),isNull());
   var matcher=java.util.regex.Pattern.compile("(?<![0-9])[0-9]{6}(?![0-9])").matcher(capture.getValue());assertTrue(matcher.find());return matcher.group();
  }
  @Test void registrationEmailLoginAndImmediateAccountChangesWorkOverHttp(){

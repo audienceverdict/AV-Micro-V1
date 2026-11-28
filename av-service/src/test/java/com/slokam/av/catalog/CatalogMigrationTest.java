@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class CatalogMigrationTest {
     @Test void upgradesLegacyRecordsWithoutLosingDataAndCanRunAgain() throws Exception {
         String url = "jdbc:h2:mem:migration_" + UUID.randomUUID() + ";MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE";
-        Flyway.configure().dataSource(url, "sa", "").target("1").load().migrate();
+        Flyway.configure().dataSource(url, "sa", "").locations("classpath:db/migration_h2").target("1").load().migrate();
         try (Connection c = DriverManager.getConnection(url, "sa", ""); var s = c.createStatement()) {
             s.execute("CREATE TABLE users (id VARCHAR(36) PRIMARY KEY, role VARCHAR(20) NOT NULL)");
             s.execute("INSERT INTO users VALUES ('audience', 'USER'), ('admin', 'ADMIN')");
@@ -19,8 +19,8 @@ class CatalogMigrationTest {
             s.executeUpdate("INSERT INTO movie_cast VALUES ('m1','Same Name'),('m1',' Same Name '),('m1','Another Actor')");
             s.executeUpdate("INSERT INTO movie_genres VALUES ('m1','Drama')");
         }
-        var flyway = Flyway.configure().dataSource(url, "sa", "").load();
-        assertEquals(2, flyway.migrate().migrationsExecuted);
+        var flyway = Flyway.configure().dataSource(url, "sa", "").locations("classpath:db/migration_h2").load();
+        assertEquals(7, flyway.migrate().migrationsExecuted);
         assertEquals(0, flyway.migrate().migrationsExecuted);
         try (Connection c = DriverManager.getConnection(url, "sa", ""); var s = c.createStatement()) {
             assertEquals(2, count(s, "users"));
@@ -44,9 +44,9 @@ class CatalogMigrationTest {
     @Test void baselinesAnExistingSchemaAtVersionOne() throws Exception {
         String url = "jdbc:h2:mem:baseline_" + UUID.randomUUID() + ";MODE=MySQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE";
         // Simulate the legacy schema with no Flyway history, as on the current deployment.
-        Flyway.configure().dataSource(url, "sa", "").target("1").load().migrate();
+        Flyway.configure().dataSource(url, "sa", "").locations("classpath:db/migration_h2").target("1").load().migrate();
         try (var c = DriverManager.getConnection(url, "sa", ""); var s = c.createStatement()) { s.execute("DROP TABLE flyway_schema_history"); }
-        assertEquals(2, Flyway.configure().dataSource(url, "sa", "").baselineOnMigrate(true).baselineVersion("1").load().migrate().migrationsExecuted);
+        assertEquals(7, Flyway.configure().dataSource(url, "sa", "").locations("classpath:db/migration_h2").baselineOnMigrate(true).baselineVersion("1").load().migrate().migrationsExecuted);
     }
     private int count(Statement s, String table) throws SQLException { try (var r = s.executeQuery("SELECT COUNT(*) FROM " + table)) { r.next(); return r.getInt(1); } }
 }
