@@ -35,8 +35,15 @@ public class YouTubeReadAccess {
     String key = credentials.optional(configured.getApiKeyReference());
     // API-key-only reads avoid sending a stale bearer token with public requests.
     if (!refresh && key != null) return http.get("youtube", operation, query, null, key);
-    return authorized(account, configured, refresh,
-        token -> http.get("youtube", operation, query, token, null));
+    try {
+      return authorized(account, configured, refresh,
+          token -> http.get("youtube", operation, query, token, null));
+    } catch (ProviderException failure) {
+      // A rejected OAuth refresh must not prevent public channel/video reads when an API key
+      // is configured. Owner-only analytics and publishing continue to require valid OAuth.
+      if (key == null || !failure.category().equals("AUTH_REQUIRED")) throw failure;
+      return http.get("youtube", operation, query, null, key);
+    }
   }
 
   public JsonNode analytics(SocialAccount account, Map<String, String> query) {
