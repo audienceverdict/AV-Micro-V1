@@ -26,11 +26,13 @@ services:
       - mysql-data:/var/lib/mysql
       - ./deployment/mysql-init.sh:/docker-entrypoint-initdb.d/01-databases.sh:ro
     healthcheck:
-      # Require TCP readiness; the temporary initialization server only has a socket.
-      test: [CMD-SHELL, 'MYSQL_PWD="$$MYSQL_ROOT_PASSWORD" mysql --protocol=TCP --host=127.0.0.1 --user=root --execute="SELECT 1" --silent >/dev/null']
+      # Check that MySQL accepts TCP connections without making startup readiness
+      # depend on the root password; database provisioning validates credentials.
+      test: [CMD-SHELL, 'mysqladmin --protocol=TCP --host=127.0.0.1 ping --silent']
       interval: 5s
       timeout: 5s
-      retries: 30
+      start_period: 120s
+      retries: 60
   config-server:
     build:
       context: .
