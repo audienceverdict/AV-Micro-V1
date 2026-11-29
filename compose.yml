@@ -87,6 +87,7 @@ services:
       mysql: { condition: service_healthy }
       config-server: { condition: service_healthy }
       discovery-server: { condition: service_healthy }
+      social-media-db-init: { condition: service_completed_successfully }
   av-service:
     build:
       context: .
@@ -102,12 +103,15 @@ services:
       mysql: { condition: service_healthy }
       config-server: { condition: service_healthy }
       discovery-server: { condition: service_healthy }
+      social-media-db-init: { condition: service_completed_successfully }
   social-media-db-init:
     image: mysql:8.4
     entrypoint: [sh, /scripts/provision-social-media-db.sh]
     environment:
       MYSQL_HOST: mysql
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Run scripts/setup-local.sh}
+      IDENTITY_DB_PASSWORD: ${IDENTITY_DB_PASSWORD:-local-identity-password}
+      BUSINESS_DB_PASSWORD: ${BUSINESS_DB_PASSWORD:-local-business-password}
     volumes:
       - ./scripts/provision-social-media-db.sh:/scripts/provision-social-media-db.sh:ro
     secrets: [social_media_db_password]
