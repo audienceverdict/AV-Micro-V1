@@ -1,17 +1,17 @@
 # Production deployment
 
-The checked-in Compose file is for local development. For a production-shaped stack, combine it with `compose.production.yml` and a private env file based on `production.env.example`.
+Combine `compose.yml` with `compose.production.yml` and a private env file based on `deployment/production.env.example`.
 
 ## Prepare secrets
 
-1. Create a private environment file outside the repository. Set every required secret and the exact HTTPS origins serving the frontend.
+1. Create a private environment file outside the repository. Replace every `REPLACE_WITH...` value with a distinct random value and set `CORS_ORIGINS` to the exact HTTPS frontend origins. Do not leave the example file values in place.
 2. Generate a fresh Identity RSA signing key pair for this deployment. Do not reuse the tracked local keys. Keep the private key mounted only into Identity and publish the matching public key through JWKS.
-3. Create `secrets/social-media-db-password` with a unique database password. Keep it out of version control.
+3. Create `secrets/social-media-db-password` with a unique database password. Keep it out of version control. `IDENTITY_DB_PASSWORD` and `BUSINESS_DB_PASSWORD` are applied on first initialization of a new MySQL volume. Existing volumes retain their grants; change those passwords in MySQL and the environment file together during a planned rotation.
 4. Configure SMTP and WhatsApp OTP delivery before opening registration to users. Add social publishing credentials only for providers that are enabled.
 
 ## Build and launch
 
-Run `mvn verify` from the repository root, then run `npm ci` and `npm run build` in `AV-frontend`. The frontend build uses the production API URL from `.env.production`; deploy the resulting `dist/` files to the HTTPS website origin and configure the web server to route unknown paths to `index.html`.
+Install Java 21 and Maven, then run `mvn verify` from this repository root. Build the sibling frontend in `../AV-frontend` with `npm ci` and `npm run build`; its `.env.production` sets the public API URL. Deploy `../AV-frontend/dist/` to the HTTPS website origin and configure the web server to route unknown paths to `index.html`.
 
 Validate and start the backend with the private env file:
 

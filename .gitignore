@@ -1,9 +1,16 @@
 **/target/
 .env
+.env.*
+!.env.example
+!.env.*.example
 secrets/
 *.log
 .DS_Store
 **/__pycache__/
+**/node_modules/
+AV-frontend/dist/
+AV-frontend/.env.local
+AV-frontend/.env.production
 
 # Local credentials and editor/runtime files
 .env.*

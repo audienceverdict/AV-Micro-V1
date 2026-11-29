@@ -11,6 +11,10 @@ Six independently buildable Spring Boot applications in one Maven reactor. Java 
 | SocialMedia (`social-media-service`) | 8085 | Social content synchronization, statistics, publishing and replies; Identity JWT authentication |
 | av-service | 8082 | All existing movie, theatre, show, booking, payment, review, notification and verification features |
 
+## Deploy to production
+
+See [deployment/PRODUCTION.md](deployment/PRODUCTION.md) for the production setup, private environment file, signing keys, database credentials, frontend build, and launch commands. The deployment Compose override binds the public gateway and MySQL port to loopback; expose the gateway through an HTTPS reverse proxy.
+
 ## Run locally with Docker Compose
 
 From this directory:
@@ -32,7 +36,7 @@ curl http://localhost:8080/api/v1/movies
 curl http://localhost:8080/.well-known/jwks.json
 ```
 
-Docker Compose is for local development. It creates fresh `av_identity` and `av_business` schemas with separate users and provisions `social_media` for SocialMedia; the example database passwords in deployment/mysql-init.sql are local development credentials. Use separately provisioned secrets and least-privilege database grants for deployment.
+Compose creates fresh `av_identity` and `av_business` schemas with separate users and provisions `social_media` for SocialMedia. Local development uses fallback database passwords; production requires separate configured credentials and least-privilege database grants.
 
 ## Authentication stays the same
 

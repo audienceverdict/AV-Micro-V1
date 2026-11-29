@@ -19,10 +19,12 @@ services:
     ports:
       - "3309:3306"
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Run scripts/setup-local.sh}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+      IDENTITY_DB_PASSWORD: ${IDENTITY_DB_PASSWORD:-local-identity-password}
+      BUSINESS_DB_PASSWORD: ${BUSINESS_DB_PASSWORD:-local-business-password}
     volumes:
       - mysql-data:/var/lib/mysql
-      - ./deployment/mysql-init.sql:/docker-entrypoint-initdb.d/01-databases.sql:ro
+      - ./deployment/mysql-init.sh:/docker-entrypoint-initdb.d/01-databases.sh:ro
     healthcheck:
       # Require TCP readiness; the temporary initialization server only has a socket.
       test: [CMD-SHELL, 'MYSQL_PWD="$$MYSQL_ROOT_PASSWORD" mysql --protocol=TCP --host=127.0.0.1 --user=root --execute="SELECT 1" --silent >/dev/null']
@@ -66,7 +68,7 @@ services:
       <<: [*client-env, *mail-env]
       DB_URL: jdbc:mysql://mysql:3306/av_identity
       DB_USER: av_identity
-      DB_PASSWORD: local-identity-password
+      DB_PASSWORD: ${IDENTITY_DB_PASSWORD:-local-identity-password}
       JWT_PRIVATE_KEY: file:/run/keys/identity-private.pem
       JWT_PUBLIC_KEY: file:/run/keys/identity-public.pem
       APP_ADMIN_EMAIL: ${APP_ADMIN_EMAIL:-}
@@ -91,7 +93,7 @@ services:
       <<: [*client-env, *mail-env]
       DB_URL: jdbc:mysql://mysql:3306/av_business
       DB_USER: av_business
-      DB_PASSWORD: local-business-password
+      DB_PASSWORD: ${BUSINESS_DB_PASSWORD:-local-business-password}
       JWT_JWK_SET_URI: http://identity-service:8081/.well-known/jwks.json
     depends_on:
       mysql: { condition: service_healthy }
