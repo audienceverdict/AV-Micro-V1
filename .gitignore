@@ -1,20 +1,13 @@
+# Build output and dependencies
 **/target/
-.env
-.env.*
-!.env.example
-!.env.*.example
-secrets/
-*.log
-.DS_Store
-**/__pycache__/
 **/node_modules/
 AV-frontend/dist/
-AV-frontend/.env.local
-AV-frontend/.env.production
+SocialMedia/data/
 
-# Local credentials and editor/runtime files
-.env.*
-!.env.example
+# Logs, editor and operating system files
+*.log
 **/.idea/
 **/.vscode/
-SocialMedia/data/
+.DS_Store
+Thumbs.db
+**/__pycache__/

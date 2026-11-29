@@ -1,6 +1,4 @@
 target/
 .idea/
 *.log
-.env
-application-local.yml
 data/publishing/
