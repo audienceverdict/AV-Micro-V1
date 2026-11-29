@@ -18,8 +18,6 @@ fi
 compose_project="$(docker compose config --format json | python3 -c 'import json,sys; print(json.load(sys.stdin)["name"])')"
 recovery_container="${compose_project}-mysql-root-reset"
 sql_file="$(mktemp /tmp/mysql-root-reset.XXXXXX.sql)"
-chmod 600 "$sql_file"
-chown 999:999 "$sql_file"
 cleanup() {
   docker rm -f "$recovery_container" >/dev/null 2>&1 || true
   rm -f "$sql_file"
@@ -32,6 +30,8 @@ ALTER USER 'root'@'%' IDENTIFIED BY '${MYSQL_ROOT_PASSWORD}';
 CREATE USER IF NOT EXISTS 'root'@'localhost' IDENTIFIED BY '${MYSQL_ROOT_PASSWORD}';
 ALTER USER 'root'@'localhost' IDENTIFIED BY '${MYSQL_ROOT_PASSWORD}';
 SQL
+chmod 600 "$sql_file"
+chown 999:999 "$sql_file"
 
 echo "Stopping Compose services without removing their volumes..."
 docker compose stop
