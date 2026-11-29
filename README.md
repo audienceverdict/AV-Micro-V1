@@ -17,14 +17,13 @@ See [deployment/PRODUCTION.md](deployment/PRODUCTION.md) for the production setu
 
 ## Run locally with Docker Compose
 
-From this directory:
+From this directory, start the included development stack with:
 
 ```bash
-bash scripts/setup-local.sh
-# Edit .env: configure the existing WhatsApp template/provider, SMTP and administrator contacts.
-mvn clean verify
 docker compose up --build -d
 ```
+
+The private repository includes the local `.env`, signing keys, Social Media secrets and Config Server files used by this Compose setup. No setup script or separate Maven build is needed for startup. External provider actions such as WhatsApp and email still depend on the provider credentials in the included configuration.
 
 Gateway routes are centrally defined in `config-repo/api-gateway.yml` and loaded from Config Server. See [all application endpoints through the gateway](docs/gateway-endpoints.md) for the complete method/path reference and configuration rollout instructions.
 
