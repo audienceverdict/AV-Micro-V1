@@ -17,6 +17,7 @@ export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"
 mysql --protocol=tcp --host="$MYSQL_HOST" --user=root <<SQL
 CREATE DATABASE IF NOT EXISTS social_media CHARACTER SET utf8mb4 COLLATE utf8mb4_bin;
 CREATE USER IF NOT EXISTS 'social_media'@'%' IDENTIFIED BY '$sync_password';
+ALTER USER 'social_media'@'%' IDENTIFIED BY '$sync_password';
 GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES, DROP ON social_media.* TO 'social_media'@'%';
 SQL
 unset MYSQL_PWD sync_password
