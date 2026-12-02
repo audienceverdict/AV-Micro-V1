@@ -44,6 +44,9 @@ public class ContentEntity extends TimestampedEntity {
   public Instant providerUpdatedAt;
   public Instant retrievedAt;
 
+  @Column(name = "last_seen_reconciliation_at")
+  public Instant lastSeenReconciliationAt;
+
   @org.hibernate.annotations.JdbcTypeCode(org.hibernate.type.SqlTypes.JSON)
   @Column(columnDefinition = "json")
   public com.fasterxml.jackson.databind.JsonNode engagementMetadata;

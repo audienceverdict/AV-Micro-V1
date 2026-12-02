@@ -88,15 +88,33 @@ public class SyncCheckpointService {
       List<SocialContent> records,
       PageResult<SocialContent> page,
       ContentQuery query) {
+    commitPage(jobId, owner, records, page, query,
+        records.isEmpty() ? null : records.getFirst().platform());
+  }
+
+  @Transactional(isolation = Isolation.READ_COMMITTED)
+  public void commitPage(
+      Long jobId,
+      String owner,
+      List<SocialContent> records,
+      PageResult<SocialContent> page,
+      ContentQuery query,
+      String platform) {
     var job = jobs.findById(jobId).orElseThrow();
     leases.guard(job.accountId, owner);
-    var counts = persistence.persist(records);
+    var incremental = load(job.accountId, SyncMode.INCREMENTAL);
+    boolean providerSnapshotReconciliation = query.mode() == SyncMode.INCREMENTAL
+        && incremental.windowReconciliation
+        && Set.of("instagram", "facebook", "youtube").contains(platform);
+    Instant reconciliationAt = providerSnapshotReconciliation ? incremental.windowTo : null;
+    var counts = reconciliationAt == null
+        ? persistence.persist(records)
+        : persistence.persist(records, reconciliationAt);
     job.fetchedCount += page.content().size();
     job.insertedCount += counts.inserted();
     job.updatedCount += counts.updated();
     job.skippedCount += counts.skipped();
     if (query.mode() == SyncMode.INITIAL) {
-      var incremental = load(job.accountId, SyncMode.INCREMENTAL);
       // The oldest returned timestamp is a conservative baseline. The following incremental
       // traversal is exhaustive.
       incremental.lastSuccessfulSyncAt =
@@ -122,11 +140,15 @@ public class SyncCheckpointService {
       if (!page.hasMore()) c.lastSuccessfulSyncAt = query.to();
       checkpoints.save(c);
     } else {
-      var c = load(job.accountId, SyncMode.INCREMENTAL);
+      var c = incremental;
       c.windowCursor = page.nextCursor();
       c.lastStatus = page.hasMore() ? "PENDING" : "SUCCESS";
       if (!page.hasMore()) {
-        if (c.windowReconciliation) c.lastReconciledAt = c.windowTo;
+        if (c.windowReconciliation) {
+          if (providerSnapshotReconciliation)
+            persistence.deleteMissingFromReconciliation(job.accountId, c.windowTo);
+          c.lastReconciledAt = c.windowTo;
+        }
         c.lastSuccessfulSyncAt = c.windowTo;
         c.providerHighWatermark = c.windowTo.toString();
         c.windowFrom = null;

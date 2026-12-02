@@ -10,6 +10,8 @@ import java.util.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.beans.factory.annotation.Autowired;
 
 @Service
 public class ContentPersistenceService {
@@ -17,13 +19,21 @@ public class ContentPersistenceService {
   private final AssetRepository assets;
   private final ObjectMapper mapper;
   private final com.slokam.social.api.VideoService videos;
+  private final JdbcTemplate jdbc;
 
+  @Autowired
   public ContentPersistenceService(ContentRepository c, AssetRepository a, ObjectMapper m,
-      com.slokam.social.api.VideoService videos) {
+      com.slokam.social.api.VideoService videos, JdbcTemplate jdbc) {
     content = c;
     assets = a;
     mapper = m;
     this.videos = videos;
+    this.jdbc = jdbc;
+  }
+
+  public ContentPersistenceService(ContentRepository c, AssetRepository a, ObjectMapper m,
+      com.slokam.social.api.VideoService videos) {
+    this(c, a, m, videos, null);
   }
 
   public record Counts(long inserted, long updated, long skipped) {
@@ -34,6 +44,11 @@ public class ContentPersistenceService {
 
   @Transactional(isolation = Isolation.READ_COMMITTED)
   public Counts persist(List<SocialContent> records) {
+    return persist(records, null);
+  }
+
+  @Transactional(isolation = Isolation.READ_COMMITTED)
+  public Counts persist(List<SocialContent> records, java.time.Instant reconciliationAt) {
     long inserted = 0, updated = 0, skipped = 0;
     for (var c : records) {
       var found =
@@ -46,6 +61,10 @@ public class ContentPersistenceService {
       String fingerprint = fingerprint(c, metrics);
       if (found.isPresent() && fingerprint.equals(e.fingerprint)) {
         e.retrievedAt = c.retrievedAt();
+        if (reconciliationAt != null) {
+          e.lastSeenReconciliationAt = reconciliationAt;
+          content.save(e);
+        }
         if (VideoTitles.isVideo(e.contentType.name())) videos.autoAssign(e.id);
         skipped++;
         continue;
@@ -64,6 +83,7 @@ public class ContentPersistenceService {
       e.publishedAt = c.publishedAt();
       e.providerUpdatedAt = c.providerUpdatedAt();
       e.retrievedAt = c.retrievedAt();
+      if (reconciliationAt != null) e.lastSeenReconciliationAt = reconciliationAt;
       e.engagementMetadata = metrics;
       e.providerMetadata = c.providerMetadata();
       e.contentStatus = c.status();
@@ -75,6 +95,21 @@ public class ContentPersistenceService {
       else updated++;
     }
     return new Counts(inserted, updated, skipped);
+  }
+
+  /** Remove provider posts absent from a complete account snapshot, including owned dependent rows. */
+  @Transactional(isolation = Isolation.READ_COMMITTED)
+  public long deleteMissingFromReconciliation(Long accountId, java.time.Instant reconciliationAt) {
+    Object[] key = {accountId, reconciliationAt, reconciliationAt};
+    jdbc.update("DELETE r FROM social_comment_replies r JOIN social_comments m ON m.id=r.comment_id JOIN social_content c ON c.id=m.content_id WHERE c.account_id=? AND (c.last_seen_reconciliation_at IS NULL OR c.last_seen_reconciliation_at<>?) AND c.published_at<=?", key);
+    jdbc.update("DELETE r FROM social_comment_replies r JOIN social_content c ON c.id=r.content_id WHERE c.account_id=? AND (c.last_seen_reconciliation_at IS NULL OR c.last_seen_reconciliation_at<>?) AND c.published_at<=?", key);
+    jdbc.update("DELETE m FROM social_comments m JOIN social_content c ON c.id=m.content_id WHERE c.account_id=? AND (c.last_seen_reconciliation_at IS NULL OR c.last_seen_reconciliation_at<>?) AND c.published_at<=?", key);
+    jdbc.update("DELETE t FROM social_comment_tasks t JOIN social_content c ON c.id=t.content_id WHERE c.account_id=? AND (c.last_seen_reconciliation_at IS NULL OR c.last_seen_reconciliation_at<>?) AND c.published_at<=?", key);
+    jdbc.update("DELETE r FROM social_post_reviews r JOIN social_content c ON c.id=r.content_id WHERE c.account_id=? AND (c.last_seen_reconciliation_at IS NULL OR c.last_seen_reconciliation_at<>?) AND c.published_at<=?", key);
+    jdbc.update("DELETE u FROM application_video_uploads u JOIN social_content c ON c.id=u.content_id WHERE c.account_id=? AND (c.last_seen_reconciliation_at IS NULL OR c.last_seen_reconciliation_at<>?) AND c.published_at<=?", key);
+    jdbc.update("DELETE h FROM social_statistics_history h JOIN social_statistics_tasks t ON t.id=h.task_id JOIN social_content c ON c.id=t.content_id WHERE c.account_id=? AND t.content_id<>0 AND (c.last_seen_reconciliation_at IS NULL OR c.last_seen_reconciliation_at<>?) AND c.published_at<=?", key);
+    jdbc.update("DELETE t FROM social_statistics_tasks t JOIN social_content c ON c.id=t.content_id WHERE c.account_id=? AND t.content_id<>0 AND (c.last_seen_reconciliation_at IS NULL OR c.last_seen_reconciliation_at<>?) AND c.published_at<=?", key);
+    return jdbc.update("DELETE FROM social_content WHERE account_id=? AND (last_seen_reconciliation_at IS NULL OR last_seen_reconciliation_at<>?) AND published_at<=?", key);
   }
 
   private String fingerprint(SocialContent c, JsonNode metrics) {

@@ -236,7 +236,7 @@ public class DefaultSocialMediaSyncService implements SocialMediaSyncService {
                             || (c.providerUpdatedAt() != null
                                 && !c.providerUpdatedAt().isBefore(lower)))
                 .toList();
-        checkpoints.commitPage(job.id, owner, records, page, query);
+        checkpoints.commitPage(job.id, owner, records, page, query, a.platform());
         log.debug(
             "Committed page account={} job={} mode={} fetched={} retained={} hasMore={}",
             a.id(),
