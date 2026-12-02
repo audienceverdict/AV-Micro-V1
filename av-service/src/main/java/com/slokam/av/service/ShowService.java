@@ -3,7 +3,9 @@ package com.slokam.av.service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import com.slokam.av.entity.ActiveStatus;
+import com.slokam.av.entity.BookingMode;
 import com.slokam.av.entity.MovieStatus;
+import com.slokam.av.entity.Role;
 import com.slokam.av.entity.Show;
 import com.slokam.av.entity.ShowStatus;
 import com.slokam.av.exception.custom.ApiException;
@@ -12,6 +14,7 @@ import com.slokam.av.repository.MovieRepository;
 import com.slokam.av.repository.ScreenRepository;
 import com.slokam.av.repository.ShowRepository;
 import com.slokam.av.repository.TheatreRepository;
+import com.slokam.av.client.IdentityClient;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +32,7 @@ public class ShowService {
     private final BookingRepository bookings;
     private final TheatreService layouts;
     private final ShowSeatService showSeats;
+    private final IdentityClient users;
 
     public ShowService(
             ShowRepository shows,
@@ -36,7 +40,7 @@ public class ShowService {
             TheatreRepository theatres,
             ScreenRepository screens,
             BookingRepository bookings,
-            TheatreService layouts, ShowSeatService showSeats) {
+            TheatreService layouts, ShowSeatService showSeats, IdentityClient users) {
         this.shows = shows;
         this.movies = movies;
         this.theatres = theatres;
@@ -44,9 +48,10 @@ public class ShowService {
         this.bookings = bookings;
         this.layouts = layouts;
         this.showSeats = showSeats;
+        this.users = users;
     }
 
-    public List<Show> list(String movieId, String theatreId, LocalDate date) {
+    public List<Show> list(String movieId, String theatreId, LocalDate date, String userId) {
         log.debug("Processing ShowService.list");
         var result =
                 movieId != null
@@ -55,7 +60,11 @@ public class ShowService {
                         : theatreId != null && date != null
                                 ? shows.findByTheatreIdAndDate(theatreId, date)
                                 : shows.findAll();
-        return result.stream().filter(show -> show.status != ShowStatus.CANCELLED).toList();
+        boolean admin = isEnabledAdmin(userId);
+        return result.stream()
+                .filter(show -> show.status != ShowStatus.CANCELLED)
+                .filter(show -> (show.status == ShowStatus.OPEN && show.bookingMode != BookingMode.CLOSED) || admin)
+                .toList();
     }
 
     public Show get(String id) {
@@ -64,9 +73,23 @@ public class ShowService {
                 .orElseThrow(() -> new ApiException(404, "SHOW_NOT_FOUND", "Show not found"));
     }
 
-    public Map<String, Object> availability(String id) {
-        log.debug("Processing ShowService.availability");
+    public Show getForAudience(String id, String userId) {
         var show = get(id);
+        if ((show.status != ShowStatus.OPEN || show.bookingMode == BookingMode.CLOSED) && !isEnabledAdmin(userId))
+            throw new ApiException(404, "SHOW_NOT_FOUND", "Show not found");
+        return show;
+    }
+
+    private boolean isEnabledAdmin(String userId) {
+        if (userId == null || userId.isBlank()) return false;
+        return users.findById(userId)
+                .filter(user -> user.enabled && user.effectiveRoles().contains(Role.ADMIN))
+                .isPresent();
+    }
+
+    public Map<String, Object> availability(String id, String userId) {
+        log.debug("Processing ShowService.availability");
+        var show = getForAudience(id, userId);
         var screen =
                 screens.findById(show.screenId)
                         .orElseThrow(
@@ -95,6 +118,10 @@ public class ShowService {
                 "heldSeatIds", occupancy.heldSeatIds(), "availableSeatCount", occupancy.availableSeatCount());
     }
 
+    public Map<String, Object> availability(String id) {
+        return availability(id, null);
+    }
+
     public long availableSeatCount(String id) { return showSeats.occupancy(get(id)).availableSeatCount(); }
 
     @Transactional
@@ -107,6 +134,8 @@ public class ShowService {
         s.layoutVersionId = active.id;
         s.layoutVersion = active.versionNumber;
         s.id = UUID.randomUUID().toString();
+        if (s.bookingOpens != null && s.bookingOpens.isAfter(Instant.now()))
+            s.bookingMode = BookingMode.SCHEDULED;
         log.info("Creating show showId={}", s.id);
         return shows.save(s);
     }
@@ -135,6 +164,10 @@ public class ShowService {
         s.requireAdminConfirmation = next.requireAdminConfirmation;
         s.bookingOpens = next.bookingOpens;
         s.bookingCloses = next.bookingCloses;
+        s.bookingMode = next.bookingMode == null ? BookingMode.OPEN : next.bookingMode;
+        if (!Objects.equals(s.bookingOpens, next.bookingOpens)
+                && next.bookingOpens != null && next.bookingOpens.isAfter(Instant.now()))
+            s.bookingMode = BookingMode.SCHEDULED;
         s.status = next.status;
         log.info("Show updated showId={} status={}", id, s.status);
         return s;

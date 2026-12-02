@@ -12,9 +12,9 @@ import com.slokam.av.entity.Payment;
 import com.slokam.av.entity.PaymentStatus;
 import com.slokam.av.entity.SeatHold;
 import com.slokam.av.entity.SeatHoldStatus;
-import com.slokam.av.entity.ShowStatus;
 import com.slokam.av.entity.TicketScanAudit;
 import com.slokam.av.entity.TicketType;
+import com.slokam.av.entity.Show;
 import com.slokam.av.entity.User;
 import com.slokam.av.entity.WaitingListStatus;
 import com.slokam.av.exception.custom.ApiException;
@@ -102,8 +102,7 @@ public class BookingService {
                 shows.lockById(r.showId)
                         .orElseThrow(
                                 () -> new ApiException(404, "SHOW_NOT_FOUND", "Show not found"));
-        if (show.status != ShowStatus.OPEN)
-            throw new ApiException(400, "SHOW_CLOSED", "Show is not open for booking");
+        requireOpenShow(show);
         expireHolds();
         if (r.seatIds == null || r.seatIds.isEmpty()) throw new ApiException(400, "INVALID_SEAT", "Select at least one seat");
         var requested = new LinkedHashSet<>(r.seatIds);
@@ -267,13 +266,8 @@ public class BookingService {
                 shows.lockById(r.showId)
                         .orElseThrow(
                                 () -> new ApiException(404, "SHOW_NOT_FOUND", "Show not found"));
-        if (show.status != ShowStatus.OPEN)
-            throw new ApiException(400, "SHOW_CLOSED", "Show is not open for booking");
+        requireOpenShow(show);
         var now = Instant.now();
-        if (show.bookingOpens != null && now.isBefore(show.bookingOpens))
-            throw new ApiException(400, "BOOKING_NOT_OPEN", "Booking has not opened");
-        if (show.bookingCloses != null && now.isAfter(show.bookingCloses))
-            throw new ApiException(400, "BOOKING_CLOSED", "Booking is closed");
         if (r.seatIds == null || r.seatIds.isEmpty()) throw new ApiException(400, "INVALID_SEAT", "Select at least one seat");
         var requested = new ArrayList<>(new LinkedHashSet<>(r.seatIds));
         if (requested.size() != r.seatIds.size())
@@ -348,6 +342,11 @@ public class BookingService {
         notifications.sendTicket(u, b, movie.posterUrl);
         log.info("Booking state bookingId={} status={} confirmation={}", b.id, b.status, b.confirmationStatus);
         return b;
+    }
+
+    private void requireOpenShow(Show show) {
+        if (!show.bookingOpenAt(Instant.now()))
+            throw new ApiException(400, "SHOW_CLOSED", "Show is not open for booking");
     }
 
     @Transactional

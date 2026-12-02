@@ -62,7 +62,7 @@ public class WaitingListService {
                 shows.findById(r.showId)
                         .orElseThrow(
                                 () -> new ApiException(404, "SHOW_NOT_FOUND", "Show not found"));
-        if (show.status != ShowStatus.OPEN)
+        if (!show.bookingOpenAt(Instant.now()))
             throw new ApiException(400, "SHOW_CLOSED", "Show is not open for booking");
         if (r.requestedSeatsCount < 1 || r.requestedSeatsCount > show.maxTicketsPerMobile)
             throw new ApiException(

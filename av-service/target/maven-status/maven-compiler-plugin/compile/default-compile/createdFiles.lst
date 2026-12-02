@@ -1,5 +1,6 @@
 com/slokam/av/dto/PersonSocialLinkRequest.class
 com/slokam/av/dto/RegistrationEmailVerifyRequest.class
+com/slokam/av/entity/BookingMode.class
 com/slokam/av/dto/TicketScanHistoryResponse.class
 com/slokam/av/dto/UpdateProfileRequest.class
 com/slokam/av/util/BrandedEmailTemplate.class

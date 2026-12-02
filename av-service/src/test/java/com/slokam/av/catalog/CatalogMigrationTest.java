@@ -20,7 +20,7 @@ class CatalogMigrationTest {
             s.executeUpdate("INSERT INTO movie_genres VALUES ('m1','Drama')");
         }
         var flyway = Flyway.configure().dataSource(url, "sa", "").locations("classpath:db/migration_h2").load();
-        assertEquals(7, flyway.migrate().migrationsExecuted);
+        assertEquals(8, flyway.migrate().migrationsExecuted);
         assertEquals(0, flyway.migrate().migrationsExecuted);
         try (Connection c = DriverManager.getConnection(url, "sa", ""); var s = c.createStatement()) {
             assertEquals(2, count(s, "users"));
@@ -46,7 +46,7 @@ class CatalogMigrationTest {
         // Simulate the legacy schema with no Flyway history, as on the current deployment.
         Flyway.configure().dataSource(url, "sa", "").locations("classpath:db/migration_h2").target("1").load().migrate();
         try (var c = DriverManager.getConnection(url, "sa", ""); var s = c.createStatement()) { s.execute("DROP TABLE flyway_schema_history"); }
-        assertEquals(7, Flyway.configure().dataSource(url, "sa", "").locations("classpath:db/migration_h2").baselineOnMigrate(true).baselineVersion("1").load().migrate().migrationsExecuted);
+        assertEquals(9, Flyway.configure().dataSource(url, "sa", "").locations("classpath:db/migration_h2").baselineOnMigrate(true).baselineVersion("1").load().migrate().migrationsExecuted);
     }
     private int count(Statement s, String table) throws SQLException { try (var r = s.executeQuery("SELECT COUNT(*) FROM " + table)) { r.next(); return r.getInt(1); } }
 }

@@ -64,6 +64,7 @@
 /workspace/av-service/src/main/java/com/slokam/av/dto/WaitingListRequest.java
 /workspace/av-service/src/main/java/com/slokam/av/entity/ActiveStatus.java
 /workspace/av-service/src/main/java/com/slokam/av/entity/Booking.java
+/workspace/av-service/src/main/java/com/slokam/av/entity/BookingMode.java
 /workspace/av-service/src/main/java/com/slokam/av/entity/BookingStatus.java
 /workspace/av-service/src/main/java/com/slokam/av/entity/CharacterCategory.java
 /workspace/av-service/src/main/java/com/slokam/av/entity/ConfirmationStatus.java

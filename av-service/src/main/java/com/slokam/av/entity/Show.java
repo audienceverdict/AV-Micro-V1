@@ -65,6 +65,10 @@ public class Show {
     public Instant bookingCloses;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "booking_mode", nullable = false, length = 20)
+    public BookingMode bookingMode = BookingMode.OPEN;
+
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     public ShowStatus status = ShowStatus.OPEN;
 
@@ -73,6 +77,13 @@ public class Show {
 
     @Column(nullable = false)
     public Instant updatedAt = Instant.now();
+
+    public boolean bookingOpenAt(Instant now) {
+        if (status != ShowStatus.OPEN || bookingMode == BookingMode.CLOSED) return false;
+        if (bookingMode == BookingMode.SCHEDULED
+                && (bookingOpens == null || now.isBefore(bookingOpens))) return false;
+        return bookingCloses == null || !now.isAfter(bookingCloses);
+    }
 
     @PreUpdate
     void touch() {
